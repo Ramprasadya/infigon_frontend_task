@@ -2,48 +2,61 @@
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { ProductContext } from "./context/productContext";
 import { Product } from "@/types";
+import { toast } from "sonner";
 
 const HomePage = () => {
   const [searchProduct, setSearchProduct] = useState<string>("")
   const [category, setCategory] = useState<string>("");
   const {products} = useContext(ProductContext)
-  const [filteredProduct, setFilteredProduct] = useState<Product[]|[]>([])
-  //  console.log(products)
  
 
   const handleSearchOnChnage=(value:string)=>{
          setSearchProduct(value)
-        const filterData = products.filter((p:Product)=> p.title.toLowerCase().includes(value.toLocaleLowerCase()) )
-        setFilteredProduct(filterData)
   }
 
   const handleCategoryChange =(e:React.ChangeEvent<HTMLSelectElement>)=>{
     const value = e.target.value
     setCategory(value)
-    const filter = products.filter((p:any)=> p.category === value)
-    setFilteredProduct(filter)
   }
   const handleAddFavorite =(id:number)=>{
     
      const Favorite = products.filter((p:Product)=> p.id === id)
      const getFavorite = JSON.parse(localStorage.getItem('favorite')|| '[]')
-       const existingProduct =getFavorite.filter((p:Product)=> p.id ===id )
+     const existProduct = getFavorite.some((p:Product)=> p.id ===id)
+     if(existProduct){
+      toast.warning("Product Already exist in Favorite")
+      return;
+     }
      if(getFavorite.length !==0){
-      if(existingProduct) return
        const saved = [...getFavorite,...Favorite]
        localStorage.setItem("favorite", JSON.stringify(saved))
+       toast.success('Product Added in Favorite')
      }else{
        localStorage.setItem("favorite", JSON.stringify(Favorite))
+       toast.success('Product Added in Favorite')
      }
+     
+
   }
-  useEffect(()=>{
-    if(searchProduct.length ===0){
-      setFilteredProduct(products)
-    }
-  })
+
+  const filteredProduct = useMemo(() => {
+  let data = products;
+
+  if (searchProduct)
+    data = data.filter(p =>
+      p.title.toLowerCase().includes(searchProduct.toLowerCase())
+    );
+
+  if (category)
+    data = data.filter(p => p.category === category);
+
+  return data;
+}, [products, searchProduct, category]);
+
+
 // console.log(filteredProduct)
  if(products.length ===0){
     return <h1 className="flex h-screen text-black text-xl w-full justify-center items-center">Loading .......</h1>
