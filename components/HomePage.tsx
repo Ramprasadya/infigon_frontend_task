@@ -27,16 +27,23 @@ const HomePage = () => {
     setFilteredProduct(filter)
   }
   const handleAddFavorite =(id:number)=>{
+    
      const Favorite = products.filter((p:Product)=> p.id === id)
      const getFavorite = JSON.parse(localStorage.getItem('favorite')|| '[]')
-     
+       const existingProduct =getFavorite.filter((p:Product)=> p.id ===id )
      if(getFavorite.length !==0){
+      if(existingProduct) return
        const saved = [...getFavorite,...Favorite]
        localStorage.setItem("favorite", JSON.stringify(saved))
      }else{
        localStorage.setItem("favorite", JSON.stringify(Favorite))
      }
   }
+  useEffect(()=>{
+    if(searchProduct.length ===0){
+      setFilteredProduct(products)
+    }
+  })
 // console.log(filteredProduct)
  if(products.length ===0){
     return <h1 className="flex h-screen text-black text-xl w-full justify-center items-center">Loading .......</h1>
@@ -63,7 +70,7 @@ const HomePage = () => {
        </div>
       {/* Products Details */}
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4  p-4 sm:p-5 md:p-8 lg:p-10">
-      {((searchProduct.length>0 || category) ?filteredProduct : products).map((item: Product) => {
+      {filteredProduct.map((item: Product) => {
         return (
           <div
             key={item.id}
@@ -112,7 +119,7 @@ const HomePage = () => {
       );
     })}
     </div>
-    {filteredProduct.length ===0 && <h1 className="flex h-screen text-black text-xl w-full justify-center items-center">No Match Found</h1>}
+    {filteredProduct.length ===0 && <h1 className="flex h-[60vh] text-black text-xl w-full justify-center items-center">No Match Found</h1>}
     </div>
   );
 };
