@@ -6,13 +6,13 @@ import { useRouter } from "next/navigation";
 import { type Product } from "@/types";
 
 type Props ={
-   id:string
+   id:number
 }
 
  const Product:React.FC<Props> =({id}) =>{
   const navigate = useRouter()
     const {products} = useContext(ProductContext);
-    const product = products.find((p:Product)=> p.id === Number(id))
+    const product = products.find((p:Product)=> p.id === id)
     // console.log(product)
     if(!product){
        return <h1 className="flex h-screen w-full justify-center items-center">Loading .......</h1>

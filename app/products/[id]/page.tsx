@@ -8,7 +8,7 @@ const page = () => {
     // console.log(param.id)
   return (
     <>
-    <Product id={param?.id}/>
+    {param?.id && <Product id={Number(param?.id)}/>}
     </>
   )
 }
