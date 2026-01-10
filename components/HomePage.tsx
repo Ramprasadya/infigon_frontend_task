@@ -12,9 +12,7 @@ const HomePage = () => {
   const {products} = useContext(ProductContext)
   const [filteredProduct, setFilteredProduct] = useState<Product[]|[]>([])
   //  console.log(products)
-  if(!products){
-    return <h1 className="flex h-screen w-full justify-center items-center">Loading .......</h1>
-  }
+ 
 
   const handleSearchOnChnage=(value:string)=>{
          setSearchProduct(value)
@@ -40,6 +38,10 @@ const HomePage = () => {
      }
   }
 // console.log(filteredProduct)
+ if(products.length ===0){
+    return <h1 className="flex h-screen text-black text-xl w-full justify-center items-center">Loading .......</h1>
+  }
+
   return (
     <div >
       {/* Filtering */}
@@ -110,7 +112,7 @@ const HomePage = () => {
       );
     })}
     </div>
-    {/* {noResult && <h1 className="font-bold text-2xl">No Match Found</h1>} */}
+    {filteredProduct.length ===0 && <h1 className="flex h-screen text-black text-xl w-full justify-center items-center">No Match Found</h1>}
     </div>
   );
 };
