@@ -4,25 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useContext, useEffect, useState } from "react";
 import { ProductContext } from "./context/productContext";
-
-type Product = {
-  id: number;
-  title: string;
-  description: string;
-  image: string;
-  category: string;
-  price: number;
-  rating: {
-    rate: number;
-    count: number;
-  };
-};
+import { Product } from "@/types";
 
 const HomePage = () => {
   const [searchProduct, setSearchProduct] = useState<string>("")
   const [category, setCategory] = useState<string>("");
   const {products} = useContext(ProductContext)
-  const [filteredProduct, setFilteredProduct] = useState<[]>([])
+  const [filteredProduct, setFilteredProduct] = useState<Product[]|[]>([])
   //  console.log(products)
   if(!products){
     return <h1 className="flex h-screen w-full justify-center items-center">Loading .......</h1>
@@ -30,7 +18,7 @@ const HomePage = () => {
 
   const handleSearchOnChnage=(value:string)=>{
          setSearchProduct(value)
-        const filterData = products.filter((p:any)=> p.title.toLowerCase().includes(value.toLocaleLowerCase()) )
+        const filterData = products.filter((p:Product)=> p.title.toLowerCase().includes(value.toLocaleLowerCase()) )
         setFilteredProduct(filterData)
   }
 
@@ -40,18 +28,29 @@ const HomePage = () => {
     const filter = products.filter((p:any)=> p.category === value)
     setFilteredProduct(filter)
   }
+  const handleAddFavorite =(id:number)=>{
+     const Favorite = products.filter((p:Product)=> p.id === id)
+     const getFavorite = JSON.parse(localStorage.getItem('favorite')|| '[]')
+     
+     if(getFavorite.length !==0){
+       const saved = [...getFavorite,...Favorite]
+       localStorage.setItem("favorite", JSON.stringify(saved))
+     }else{
+       localStorage.setItem("favorite", JSON.stringify(Favorite))
+     }
+  }
 // console.log(filteredProduct)
   return (
     <div >
       {/* Filtering */}
-       <div className=" flex justify-around mt-20">
+       <div className=" flex flex-col gap-y-3 sm:flex-row items-center justify-around mt-20">
         <div>
          <input type="text" className="px-4 py-2 border shadow-md rounded-md" value={searchProduct} placeholder="Search Product" onChange={(e:React.ChangeEvent<HTMLInputElement>)=>handleSearchOnChnage(e.target.value)}  />
         </div>
          <select
       value={category}
       onChange={handleCategoryChange}
-      className="bg-black text-white px-4 py-2.5 rounded-base text-sm focus:ring-4 focus:ring-brand-medium"
+      className="bg-black text-white px-4 w-1/2 sm:w-auto py-2.5 rounded-base text-sm focus:ring-4 focus:ring-brand-medium"
     >
       <option value="" >All Category</option>
       <option value="electronics">Electronics</option>
@@ -96,33 +95,22 @@ const HomePage = () => {
                 <span className="text-neutral-500">({item.rating.count})</span>
               </div>
             </div>
+             <div className='flex flex-col sm:flex-row sm:justify-between items-center' >
             <Link
               href={`/products/${item.id}`}
-              className="inline-flex items-center justify-center w-full text-body bg-neutral-secondary-medium border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5 focus:outline-none"
+              className="primary-button"
             >
               Read more
-              <svg
-                className="w-4 h-4 ms-1.5 rtl:rotate-180"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <path
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M19 12H5m14 0-4 4m4-4-4-4"
-                />
-              </svg>
             </Link>
+           <button onClick={()=>handleAddFavorite(item.id)}  className="primary-button">
+            Add To Favorite
+           </button>
+           </div>
           </div>
-        
-        );
-      })}
-      {filteredProduct.length ===0 && <h1 className="font-bold text-2xl">No Match Found</h1>}
+      );
+    })}
     </div>
+    {/* {noResult && <h1 className="font-bold text-2xl">No Match Found</h1>} */}
     </div>
   );
 };

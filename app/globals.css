@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+.primary-button{
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    cursor: pointer;
+    background-color: black !important;
+    color: white !important;
+    display: flex;
+    justify-items: center;
+    flex-direction: row;
+    margin-top: 8px;
+    text-align: center !important;
+}
+
+@media (width <= 568px) {
+ .primary-button{
+    display: flex;
+    justify-items: center;
+    flex-direction: column;
+ }
+}

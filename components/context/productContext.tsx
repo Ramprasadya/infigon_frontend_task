@@ -1,11 +1,32 @@
-"use client"
+"use client";
+import { Product } from "@/types";
 import axios from "axios";
-import { createContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useState,
+} from "react";
 
-export const ProductContext = createContext<any | null>(null);
+type Props = {
+  children: React.ReactNode;
+};
 
-const ProductContextProvider = ({ children }: any) => {
-  const [products, setProducts] = useState<[]>([]);
+type ProductsContext = {
+  products: Product[] | [];
+  setProducts: Dispatch<SetStateAction<Product[]>>;
+};
+
+const InitalState: ProductsContext = {
+  products: [],
+  setProducts: () => {},
+};
+
+export const ProductContext = createContext<ProductsContext>(InitalState);
+
+const ProductContextProvider = ({ children }: Props) => {
+  const [products, setProducts] = useState<Product[] | []>([]);
 
   const fetchProduct = async () => {
     try {
@@ -13,7 +34,7 @@ const ProductContextProvider = ({ children }: any) => {
       // conssole.log(response.data);
       setProducts(response?.data);
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   };
   useEffect(() => {
@@ -26,4 +47,4 @@ const ProductContextProvider = ({ children }: any) => {
   );
 };
 
-export default ProductContextProvider
+export default ProductContextProvider;

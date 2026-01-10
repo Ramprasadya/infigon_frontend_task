@@ -1,20 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
-import { useContext } from "react";
+import React, { useContext } from "react";
 import { ProductContext } from "./context/productContext";
+import { useRouter } from "next/navigation";
+import { type Product } from "@/types";
 
+type Props ={
+   id:string
+}
 
- const Product =(props:any) =>{
+ const Product:React.FC<Props> =({id}) =>{
+  const navigate = useRouter()
     const {products} = useContext(ProductContext);
-    const product = products.find((p:any)=> p.id === Number(props.id))
+    const product = products.find((p:Product)=> p.id === Number(id))
     // console.log(product)
     if(!product){
        return <h1 className="flex h-screen w-full justify-center items-center">Loading .......</h1>
     }
+    
   return (
-    <div className="sm:flex  mt-15 sm:mt-0 h-auto sm:h-screen w-full sm:justify-center sm:items-center px-2">
-
-    <div className="bg-neutral-primary-soft sm:max-w-[70%] mx-auto mt-5 flex flex-col p-5 border border-default rounded-base shadow-xs">
+    <div>
+     <button className="px-4 py-2 mt-20 ml-4 sm:ml-10 bg-black text-white rounded-md cursor-pointer" onClick={()=>navigate.back()}>Back</button>
+    <div className="sm:flex sm:flex-col sm:mt-0 mt-5 h-auto sm:h-full w-full sm:justify-center sm:items-center px-2">
+     
+    <div className="bg-neutral-primary-soft sm:max-w-[70%] mx-auto  flex flex-col p-5 border border-default rounded-base shadow-xs">
       <div className="relative w-full h-48 mb-4">
         <Image
           src={product.image}
@@ -45,6 +54,7 @@ import { ProductContext } from "./context/productContext";
           </span>
         </div>
       </div>
+    </div>
     </div>
     </div>
   );
